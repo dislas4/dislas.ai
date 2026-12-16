@@ -1,0 +1,1276 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>dislas.ai — Routeur d'IA sobre et explicable</title>
+  <style>
+    :root {
+      --bg: #F6F5F1;
+      --surface: #FFFFFF;
+      --surface-soft: #FAF9F6;
+      --border: #DAD8D0;
+      --border-light: #E8E6DF;
+      --text: #1F2420;
+      --text-muted: #5C635D;
+      --accent: #2F5D46;
+      --accent-hover: #244836;
+      --accent-soft: #EBF2EE;
+      --shadow-sm: 0 2px 10px rgba(31, 36, 32, 0.035);
+      --shadow-md: 0 8px 28px rgba(31, 36, 32, 0.055);
+      --radius: 14px;
+      --radius-sm: 10px;
+      --font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 15.5px;
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .sim-banner {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border-light);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 0.45rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+    }
+
+    .sim-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      display: inline-block;
+    }
+
+    .container {
+      max-width: 1060px;
+      margin: 0 auto;
+      padding: 2.25rem 1.5rem 4.5rem;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.25rem;
+      margin-bottom: 2.5rem;
+    }
+
+    .brand-title {
+      font-size: 1.65rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .brand-title span { color: var(--accent); }
+
+    .brand-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0.2rem 0 0;
+    }
+
+    .nav-cluster {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .tabs {
+      display: inline-flex;
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 0.25rem;
+      gap: 0.2rem;
+    }
+
+    .tab-btn {
+      background: transparent;
+      border: none;
+      border-radius: 999px;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 600;
+      padding: 0.5rem 1.15rem;
+      cursor: pointer;
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .tab-btn:hover { color: var(--text); }
+    .tab-btn[aria-selected="true"] { background: var(--accent); color: #FFFFFF; }
+
+    .lang-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.5rem 0.95rem;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .lang-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    button:focus-visible, textarea:focus-visible, input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .panel[hidden] { display: none; }
+
+    .router-layout {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 1.75rem;
+      align-items: start;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .card-soft {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 2rem;
+      box-shadow: var(--shadow-md);
+    }
+
+    .section-eyebrow {
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+      margin: 0 0 0.75rem;
+    }
+
+    label.field-label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.6rem;
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      padding: 1rem 1.1rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.96rem;
+      line-height: 1.55;
+      resize: vertical;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    textarea:focus {
+      background: var(--surface);
+      border-color: var(--accent);
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      margin-top: 0.5rem;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .examples-block { margin: 1.5rem 0; }
+
+    .examples-label {
+      display: block;
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-bottom: 0.55rem;
+    }
+
+    .examples-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+    }
+
+    .example-chip {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.35rem 0.85rem;
+      font-family: inherit;
+      font-size: 0.82rem;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .example-chip:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .divider {
+      height: 1px;
+      background: var(--border-light);
+      margin: 1.5rem 0;
+      border: none;
+    }
+
+    .control-row { margin-bottom: 1.4rem; }
+
+    .range-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.45rem;
+    }
+
+    .range-pill {
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-weight: 700;
+      font-size: 0.85rem;
+      padding: 0.18rem 0.65rem;
+      border-radius: 999px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      height: 6px;
+    }
+
+    .range-scale {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin-top: 0.25rem;
+    }
+
+    .checkbox-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 0.7rem;
+      margin-bottom: 1.75rem;
+    }
+
+    input[type="checkbox"] {
+      width: 1.1rem;
+      height: 1.1rem;
+      margin-top: 0.2rem;
+      accent-color: var(--accent);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .checkbox-label {
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      display: block;
+    }
+
+    .checkbox-hint {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 0.15rem;
+    }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--accent);
+      color: #FFFFFF;
+      border: none;
+      border-radius: var(--radius-sm);
+      padding: 0.9rem 1.4rem;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 0.18s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover { background: var(--accent-hover); }
+    .primary-btn:active { transform: scale(0.995); }
+
+    .chosen-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.6rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .chosen-model-title {
+      font-size: 1.45rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--accent);
+      margin: 0;
+    }
+
+    .complexity-pill {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+    }
+
+    .metrics-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.75rem;
+      padding: 1.25rem 0;
+      margin: 1.25rem 0;
+      border-top: 1px solid var(--border-light);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .metric-item { display: flex; flex-direction: column; }
+
+    .metric-label {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-bottom: 0.2rem;
+    }
+
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+    }
+
+    .explanation-box {
+      background: var(--accent-soft);
+      border-left: 3px solid var(--accent);
+      border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
+      padding: 1.15rem 1.35rem;
+      margin-bottom: 1.35rem;
+    }
+
+    .explanation-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent);
+      margin: 0 0 0.35rem;
+    }
+
+    .explanation-text {
+      margin: 0;
+      font-size: 0.94rem;
+      line-height: 1.6;
+      color: var(--text);
+    }
+
+    .text-toggle-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 999px;
+      padding: 0.5rem 1rem;
+      font-family: inherit;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+
+    .text-toggle-btn:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .comparison-wrap { margin-top: 1.25rem; overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.86rem;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 0.7rem 0.65rem;
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    th {
+      font-weight: 600;
+      color: var(--text-muted);
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    tr.is-selected { background: var(--accent-soft); font-weight: 600; }
+
+    .status-dot {
+      display: inline-block;
+      font-size: 0.76rem;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      background: var(--surface-soft);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+    }
+
+    tr.is-selected .status-dot {
+      background: var(--accent);
+      color: #FFFFFF;
+      border-color: var(--accent);
+    }
+
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.6rem;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .kpi-big {
+      font-size: 1.85rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin: 0.35rem 0 0.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-accent { color: var(--accent); }
+    .bar-group { margin-bottom: 1.35rem; }
+
+    .bar-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin-bottom: 0.45rem;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 14px;
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill { height: 100%; background: var(--accent); border-radius: 999px; }
+    .bar-fill.baseline { background: #9B9E98; }
+
+    .dist-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-top: 1.25rem;
+    }
+
+    .dist-block {
+      padding: 1.15rem;
+      border-radius: var(--radius-sm);
+      background: var(--surface-soft);
+      border: 1px solid var(--border-light);
+    }
+
+    .dist-pct {
+      font-size: 1.55rem;
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .log-list { display: flex; flex-direction: column; }
+
+    .log-item {
+      padding: 1.15rem 0;
+      border-bottom: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 0.35rem 1.25rem;
+      align-items: baseline;
+    }
+
+    .log-item:first-child { padding-top: 0.25rem; }
+    .log-item:last-child { border-bottom: none; padding-bottom: 0.25rem; }
+    .log-task { font-weight: 600; font-size: 0.96rem; }
+    .log-reason { font-size: 0.875rem; color: var(--text-muted); grid-column: 1 / -1; }
+
+    .log-meta {
+      text-align: right;
+      font-size: 0.86rem;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .log-model { font-weight: 600; color: var(--accent); margin-right: 0.65rem; }
+
+    footer {
+      margin-top: 3rem;
+      padding-top: 1.25rem;
+      border-top: 1px solid var(--border-light);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 860px) { .router-layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) {
+      .dash-grid, .dist-row { grid-template-columns: 1fr; }
+      .metrics-strip { grid-template-columns: repeat(2, 1fr); }
+      .log-item { grid-template-columns: 1fr; }
+      .log-meta { text-align: left; }
+    }
+  </style>
+</head>
+<body>
+  <div class="sim-banner" role="status">
+    <span class="sim-dot" aria-hidden="true"></span>
+    <span id="bannerText" data-i18n="banner">Simulation · données d'exemple</span>
+  </div>
+
+  <div class="container">
+    <header>
+      <div>
+        <h1 class="brand-title">dislas<span>.ai</span></h1>
+        <p class="brand-sub" data-i18n="tagline">Routeur d'IA sobre et explicable</p>
+      </div>
+
+      <div class="nav-cluster">
+        <nav class="tabs" role="tablist" aria-label="Navigation principale">
+          <button type="button" class="tab-btn" role="tab" id="tab-router" aria-selected="true" aria-controls="panel-router" data-tab="router" data-i18n="tabRouter">
+            Routeur
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-dashboard" aria-selected="false" aria-controls="panel-dashboard" data-tab="dashboard" data-i18n="tabDashboard">
+            Tableau de bord
+          </button>
+          <button type="button" class="tab-btn" role="tab" id="tab-log" aria-selected="false" aria-controls="panel-log" data-tab="log" data-i18n="tabLog">
+            Journal
+          </button>
+        </nav>
+
+        <button type="button" id="langToggle" class="lang-btn" aria-label="Changer la langue / Switch language">
+          EN
+        </button>
+      </div>
+    </header>
+
+    <main>
+      <!-- ONGLET 1 : ROUTEUR -->
+      <section id="panel-router" class="panel" role="tabpanel" aria-labelledby="tab-router">
+        <div class="router-layout">
+          <div class="card">
+            <form id="routerForm">
+              <label for="promptInput" class="field-label" data-i18n="promptLabel">
+                Votre requête à traiter
+              </label>
+              <textarea id="promptInput" name="prompt" required>Résume cet e-mail client en 3 lignes</textarea>
+              <div class="meta-row">
+                <span data-i18n="privacyNote">Le contenu de vos requêtes n'est pas conservé.</span>
+                <span id="wordCountDisplay">7 mots</span>
+              </div>
+
+              <div class="examples-block">
+                <span class="examples-label" data-i18n="examplesLabel">Essayer un exemple :</span>
+                <div class="examples-list" id="examplesContainer"></div>
+              </div>
+
+              <hr class="divider" />
+
+              <div class="control-row">
+                <div class="range-header">
+                  <label for="qualityThreshold" class="field-label" style="margin:0" data-i18n="thresholdLabel">
+                    Seuil de qualité minimal
+                  </label>
+                  <span class="range-pill" id="thresholdValue">85 / 100</span>
+                </div>
+                <input type="range" id="qualityThreshold" min="50" max="95" step="1" value="85" />
+                <div class="range-scale">
+                  <span>50</span>
+                  <span>95</span>
+                </div>
+              </div>
+
+              <div class="checkbox-wrap">
+                <input type="checkbox" id="euOnly" checked />
+                <div>
+                  <label for="euOnly" class="checkbox-label" data-i18n="euLabel">
+                    Fournisseurs européens uniquement
+                  </label>
+                  <span class="checkbox-hint" data-i18n="euHint">
+                    Hébergement et traitement exclusivement dans l'Union européenne.
+                  </span>
+                </div>
+              </div>
+
+              <button type="submit" class="primary-btn" data-i18n="routeBtn">
+                Router la requête
+              </button>
+            </form>
+          </div>
+
+          <div class="card-soft" aria-live="polite">
+            <p class="section-eyebrow" data-i18n="chosenModelLabel">Modèle choisi</p>
+
+            <div class="chosen-header">
+              <h2 class="chosen-model-title" id="chosenModelName">Petit modèle (UE)</h2>
+              <span class="complexity-pill" id="detectedTaskBadge"></span>
+            </div>
+
+            <div class="metrics-strip">
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="metricCost">Coût</span>
+                <span class="metric-value" id="resCost">0,0004 €</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="metricTime">Temps</span>
+                <span class="metric-value" id="resTime">0,8 s</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="metricEnergy">Énergie</span>
+                <span class="metric-value" id="resEnergy">0,2 Wh</span>
+              </div>
+              <div class="metric-item">
+                <span class="metric-label" data-i18n="metricQuality">Qualité</span>
+                <span class="metric-value" id="resQuality">92 / 100</span>
+              </div>
+            </div>
+
+            <div class="explanation-box">
+              <h3 class="explanation-title" data-i18n="whyTitle">Pourquoi ce choix ?</h3>
+              <p class="explanation-text" id="explanationText"></p>
+            </div>
+
+            <button type="button" id="toggleDetailsBtn" class="text-toggle-btn" aria-expanded="false" aria-controls="detailsTableWrap" data-i18n="showDetails">
+              Voir le détail du choix
+            </button>
+
+            <div id="detailsTableWrap" class="comparison-wrap" hidden>
+              <table>
+                <thead>
+                  <tr>
+                    <th data-i18n="colModel">Modèle</th>
+                    <th data-i18n="colQuality">Qualité</th>
+                    <th data-i18n="colCost">Coût</th>
+                    <th data-i18n="colTime">Temps</th>
+                    <th data-i18n="colEnergy">Énergie</th>
+                    <th data-i18n="colStatus">Statut</th>
+                  </tr>
+                </thead>
+                <tbody id="comparisonBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 2 : TABLEAU DE BORD -->
+      <section id="panel-dashboard" class="panel" role="tabpanel" aria-labelledby="tab-dashboard" hidden>
+        <div class="dash-grid">
+          <div class="kpi-card">
+            <span class="metric-label" data-i18n="dashRouterCost">Coût avec dislas.ai (30 j)</span>
+            <div class="kpi-big kpi-accent">158 €</div>
+            <span class="metric-label" data-i18n="dashReqCount">Pour 12 480 requêtes simulées</span>
+          </div>
+          <div class="kpi-card">
+            <span class="metric-label" data-i18n="dashBaselineCost">Toujours le gros modèle</span>
+            <div class="kpi-big">412 €</div>
+            <span class="metric-label" data-i18n="dashSavingsNote">Soit – 62 % avec le routeur</span>
+          </div>
+          <div class="kpi-card">
+            <span class="metric-label" data-i18n="dashEnergySaved">Énergie évitée</span>
+            <div class="kpi-big kpi-accent" style="font-size:1.35rem;line-height:1.35" data-i18n="dashEnergyValue">≈ 7 kWh (estimation, ± 30 %)</div>
+          </div>
+        </div>
+
+        <div class="card" style="margin-bottom:1.5rem">
+          <p class="section-eyebrow" data-i18n="dashCompareTitle">Comparaison des dépenses sur 30 jours</p>
+
+          <div class="bar-group">
+            <div class="bar-header">
+              <span data-i18n="barRouterLabel">Avec le routeur dislas.ai</span>
+              <span>158 € (– 62 %)</span>
+            </div>
+            <div class="bar-track" role="img" aria-label="158 euros sur 412 euros">
+              <div class="bar-fill" style="width: 38.3%"></div>
+            </div>
+          </div>
+
+          <div class="bar-group" style="margin-bottom:0">
+            <div class="bar-header">
+              <span data-i18n="barBaselineLabel">Toujours le gros modèle</span>
+              <span>412 €</span>
+            </div>
+            <div class="bar-track" role="img" aria-label="412 euros de référence">
+              <div class="bar-fill baseline" style="width: 100%"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <p class="section-eyebrow" data-i18n="dashDistTitle">Répartition des 12 480 requêtes</p>
+          <div class="dist-row">
+            <div class="dist-block">
+              <div class="dist-pct">68 %</div>
+              <div style="font-weight:600;margin:0.2rem 0" data-i18n="distSmall">Petit modèle</div>
+              <div class="metric-label" data-i18n="distSmallDesc">Tâches simples (résumés, tris)</div>
+            </div>
+            <div class="dist-block">
+              <div class="dist-pct">21 %</div>
+              <div style="font-weight:600;margin:0.2rem 0" data-i18n="distMedium">Modèle moyen</div>
+              <div class="metric-label" data-i18n="distMediumDesc">Tâches intermédiaires</div>
+            </div>
+            <div class="dist-block">
+              <div class="dist-pct">11 %</div>
+              <div style="font-weight:600;margin:0.2rem 0" data-i18n="distLarge">Gros modèle</div>
+              <div class="metric-label" data-i18n="distLargeDesc">Tâches complexes (contrats, code)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ONGLET 3 : JOURNAL -->
+      <section id="panel-log" class="panel" role="tabpanel" aria-labelledby="tab-log" hidden>
+        <div class="card">
+          <p class="section-eyebrow" data-i18n="logTitle">Journal des derniers choix</p>
+          <p class="metric-label" style="margin-bottom:1.25rem" data-i18n="logSubtitle">
+            Chaque requête routée s'ajoute en haut de cette liste (en mémoire locale uniquement).
+          </p>
+          <div class="log-list" id="logList"></div>
+        </div>
+      </section>
+    </main>
+
+    <footer>
+      <span data-i18n="privacyNote">Le contenu de vos requêtes n'est pas conservé.</span>
+      <span data-i18n="footerEco">MVP Full-Stack (FastAPI + Docker) · Valeurs illustratives</span>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const API_BASE = "http://localhost:8001";
+
+      const I18N = {
+        fr: {
+          banner: "Simulation · API FastAPI & données d'exemple",
+          tagline: "Routeur d'IA sobre et explicable",
+          tabRouter: "Routeur",
+          tabDashboard: "Tableau de bord",
+          tabLog: "Journal",
+          promptLabel: "Votre requête à traiter",
+          privacyNote: "Le contenu de vos requêtes n'est pas conservé.",
+          examplesLabel: "Essayer un exemple :",
+          examples: [
+            "Résume cet e-mail client en 3 lignes",
+            "Classe ce ticket de support",
+            "Analyse ce contrat de 80 pages",
+            "Écris un script de migration SQL"
+          ],
+          thresholdLabel: "Seuil de qualité minimal",
+          euLabel: "Fournisseurs européens uniquement",
+          euHint: "Hébergement et traitement exclusivement dans l'Union européenne.",
+          routeBtn: "Router la requête",
+          chosenModelLabel: "Modèle choisi",
+          metricCost: "Coût",
+          metricTime: "Temps",
+          metricEnergy: "Énergie",
+          metricQuality: "Qualité",
+          whyTitle: "Pourquoi ce choix ?",
+          showDetails: "Voir le détail du choix",
+          hideDetails: "Masquer le détail du choix",
+          colModel: "Modèle",
+          colQuality: "Qualité",
+          colCost: "Coût",
+          colTime: "Temps",
+          colEnergy: "Énergie",
+          colStatus: "Statut",
+          statusChosen: "Choisi",
+          statusBelow: "Sous le seuil",
+          statusValid: "Suffisant",
+          models: {
+            small: "Petit modèle (UE)",
+            medium: "Modèle moyen (UE)",
+            large_global: "Gros modèle",
+            large_eu: "Gros modèle (UE)"
+          },
+          complexityNames: { low: "simple", medium: "intermédiaire", high: "élevée" },
+          taskDetected: (compLabel, words, isLong) =>
+            `Complexité ${compLabel} · ${words} mot${words > 1 ? "s" : ""}${isLong ? " (long ×3,5)" : ""}`,
+          wordCount: (n) => `${n} mot${n > 1 ? "s" : ""}`,
+          explain: {
+            low_small: (q, t, ratio) =>
+              `La tâche est simple : un petit modèle suffit. Qualité estimée ${q}/100, au-dessus de votre seuil de ${t}, et un gros modèle aurait coûté environ ${ratio} fois plus.`,
+            chosen_ok: (comp, modelName, q, t, ratioText) =>
+              `La tâche présente une complexité ${comp} : le ${modelName.toLowerCase()} est l'option la plus sobre qui atteint votre seuil (${q}/100 pour ${t} demandés). ${ratioText}`,
+            fallback: (comp, modelName, q, t) =>
+              `La tâche présente une complexité ${comp} et aucun modèle n'atteint votre seuil de ${t}/100. Le ${modelName.toLowerCase()} a été retenu car il offre la meilleure qualité disponible (${q}/100).`,
+            ratioMore: (ratio) => `Un gros modèle aurait coûté environ ${ratio} fois plus cher.`,
+            ratioAlreadyMax: () => `Il s'agit déjà du modèle le plus puissant disponible dans votre périmètre.`
+          },
+          dashRouterCost: "Coût avec dislas.ai (30 j)",
+          dashReqCount: "Pour 12 480 requêtes simulées",
+          dashBaselineCost: "Toujours le gros modèle",
+          dashSavingsNote: "Soit – 62 % avec le routeur",
+          dashEnergySaved: "Énergie évitée",
+          dashEnergyValue: "≈ 7 kWh (estimation, ± 30 %)",
+          dashCompareTitle: "Comparaison des dépenses sur 30 jours",
+          barRouterLabel: "Avec le routeur dislas.ai",
+          barBaselineLabel: "Toujours le gros modèle",
+          dashDistTitle: "Répartition des 12 480 requêtes",
+          distSmall: "Petit modèle",
+          distSmallDesc: "Tâches simples (résumés, tris)",
+          distMedium: "Modèle moyen",
+          distMediumDesc: "Tâches intermédiaires",
+          distLarge: "Gros modèle",
+          distLargeDesc: "Tâches complexes (contrats, code)",
+          logTitle: "Journal des derniers choix",
+          logSubtitle: "Chaque requête routée s'ajoute en haut de cette liste (en mémoire locale uniquement).",
+          footerEco: "MVP Full-Stack (FastAPI + Docker) · Valeurs illustratives"
+        },
+        en: {
+          banner: "Simulation · FastAPI backend & sample data",
+          tagline: "Frugal and explainable AI router",
+          tabRouter: "Router",
+          tabDashboard: "Dashboard",
+          tabLog: "Log",
+          promptLabel: "Your request to process",
+          privacyNote: "The content of your requests is not stored.",
+          examplesLabel: "Try an example:",
+          examples: [
+            "Summarize this customer email in 3 lines",
+            "Classify this support ticket",
+            "Analyze this 80-page contract",
+            "Write a SQL migration script"
+          ],
+          thresholdLabel: "Minimum quality threshold",
+          euLabel: "European providers only",
+          euHint: "Hosting and processing exclusively within the European Union.",
+          routeBtn: "Route request",
+          chosenModelLabel: "Selected model",
+          metricCost: "Cost",
+          metricTime: "Time",
+          metricEnergy: "Energy",
+          metricQuality: "Quality",
+          whyTitle: "Why this choice?",
+          showDetails: "Show choice breakdown",
+          hideDetails: "Hide choice breakdown",
+          colModel: "Model",
+          colQuality: "Quality",
+          colCost: "Cost",
+          colTime: "Time",
+          colEnergy: "Energy",
+          colStatus: "Status",
+          statusChosen: "Selected",
+          statusBelow: "Below threshold",
+          statusValid: "Sufficient",
+          models: {
+            small: "Small model (EU)",
+            medium: "Medium model (EU)",
+            large_global: "Large model",
+            large_eu: "Large model (EU)"
+          },
+          complexityNames: { low: "low", medium: "medium", high: "high" },
+          taskDetected: (compLabel, words, isLong) =>
+            `${compLabel} complexity · ${words} word${words > 1 ? "s" : ""}${isLong ? " (long ×3.5)" : ""}`,
+          wordCount: (n) => `${n} word${n > 1 ? "s" : ""}`,
+          explain: {
+            low_small: (q, t, ratio) =>
+              `The task is simple: a small model is enough. Estimated quality is ${q}/100, above your ${t} threshold, while a large model would have cost about ${ratio} times more.`,
+            chosen_ok: (comp, modelName, q, t, ratioText) =>
+              `The task has ${comp} complexity: the ${modelName.toLowerCase()} is the most frugal option meeting your threshold (${q}/100 vs. ${t} required). ${ratioText}`,
+            fallback: (comp, modelName, q, t) =>
+              `The task has ${comp} complexity and no model reaches your ${t}/100 threshold. The ${modelName.toLowerCase()} was selected as it provides the highest available quality (${q}/100).`,
+            ratioMore: (ratio) => `A large model would have cost roughly ${ratio} times more.`,
+            ratioAlreadyMax: () => `This is already the most capable model within your selected scope.`
+          },
+          dashRouterCost: "Cost with dislas.ai (30d)",
+          dashReqCount: "For 12,480 simulated requests",
+          dashBaselineCost: "Always large model",
+          dashSavingsNote: "–62% savings with router",
+          dashEnergySaved: "Energy avoided",
+          dashEnergyValue: "≈ 7 kWh (estimate, ± 30%)",
+          dashCompareTitle: "30-day spend comparison",
+          barRouterLabel: "With dislas.ai router",
+          barBaselineLabel: "Always large model",
+          dashDistTitle: "Distribution of 12,480 requests",
+          distSmall: "Small model",
+          distSmallDesc: "Simple tasks (summaries, tagging)",
+          distMedium: "Medium model",
+          distMediumDesc: "Intermediate tasks",
+          distLarge: "Large model",
+          distLargeDesc: "Complex tasks (contracts, code)",
+          logTitle: "Recent routing decisions",
+          logSubtitle: "Every routed request is added to the top of this list (in local memory only).",
+          footerEco: "Full-Stack MVP (FastAPI + Docker) · Illustrative values"
+        }
+      };
+
+      const BASE_MODELS = [
+        { id: "small", cost: 0.0004, time: 0.8, energy: 0.2, quality: { low: 92, medium: 71, high: 48 } },
+        { id: "medium", cost: 0.0021, time: 1.9, energy: 0.6, quality: { low: 95, medium: 90, high: 78 } },
+        { id: "large", cost: 0.0061, time: 3.4, energy: 1.5, quality: { low: 96, medium: 94, high: 93 } }
+      ];
+
+      const logEntries = [
+        {
+          task: { fr: "Classe ce ticket de support", en: "Classify this support ticket" },
+          modelKey: "small",
+          cost: 0.0004,
+          reason: {
+            fr: "Tâche simple (qualité 92/100 ≥ seuil 85) · 15× moins cher qu'un gros modèle.",
+            en: "Simple task (quality 92/100 ≥ threshold 85) · 15× cheaper than a large model."
+          }
+        },
+        {
+          task: { fr: "Rédige une note de synthèse produit", en: "Draft a product summary note" },
+          modelKey: "medium",
+          cost: 0.0021,
+          reason: {
+            fr: "Complexité intermédiaire (qualité 90/100 ≥ seuil 85) · modèle moyen suffisant.",
+            en: "Medium complexity (quality 90/100 ≥ threshold 85) · medium model sufficient."
+          }
+        },
+        {
+          task: { fr: "Écris un script de migration SQL", en: "Write a SQL migration script" },
+          modelKey: "large_eu",
+          cost: 0.0067,
+          reason: {
+            fr: "Complexité élevée (code/migration) · gros modèle UE requis (qualité 93/100).",
+            en: "High complexity (code/migration) · EU large model required (quality 93/100)."
+          }
+        }
+      ];
+
+      let currentLang = "fr";
+      let lastRouteResult = null;
+
+      function formatNumber(val, decimals) {
+        const fixed = val.toFixed(decimals);
+        return currentLang === "fr" ? fixed.replace(".", ",") : fixed;
+      }
+
+      function countWords(text) {
+        const trimmed = text.trim();
+        return trimmed ? trimmed.split(/\s+/).length : 0;
+      }
+
+      function detectComplexity(text, wordCount) {
+        const lower = text.toLowerCase();
+        const highKeywords = ["contrat", "juridique", "migration", "code", "sql", "contract", "legal", "script"];
+        const mediumKeywords = ["rédige", "analyse", "draft", "write", "analyze"];
+        const lowKeywords = ["résume", "classe", "extrait", "summarize", "classify", "extract"];
+
+        if (highKeywords.some((kw) => lower.includes(kw))) return "high";
+        if (mediumKeywords.some((kw) => lower.includes(kw))) return "medium";
+        if (lowKeywords.some((kw) => lower.includes(kw))) return wordCount > 200 ? "medium" : "low";
+        if (wordCount > 200) return "high";
+        if (wordCount > 40) return "medium";
+        return "low";
+      }
+
+      function computeLocalRouting(text, threshold, euOnly) {
+        const words = countWords(text);
+        const isLong = words > 200;
+        const costMultiplier = isLong ? 3.5 : 1;
+        const complexity = detectComplexity(text, words);
+
+        const candidates = BASE_MODELS.map((m) => {
+          const isLarge = m.id === "large";
+          const modelKey = isLarge ? (euOnly ? "large_eu" : "large_global") : m.id;
+          const euSurcharge = isLarge && euOnly ? 1.1 : 1;
+          const finalCost = m.cost * euSurcharge * costMultiplier;
+          const q = m.quality[complexity];
+          return {
+            id: m.id,
+            model_key: modelKey,
+            cost: finalCost,
+            time: m.time,
+            energy: m.energy,
+            quality: q,
+            meets_threshold: q >= threshold
+          };
+        });
+
+        const eligible = candidates.filter((c) => c.meets_threshold);
+        const chosen = eligible.length > 0
+          ? eligible.reduce((best, cur) => (cur.cost < best.cost ? cur : best), eligible[0])
+          : candidates[candidates.length - 1];
+
+        const largeCandidate = candidates[candidates.length - 1];
+        const ratio = Math.round(largeCandidate.cost / chosen.cost);
+
+        return {
+          text,
+          words,
+          is_long: isLong,
+          complexity,
+          threshold,
+          eu_only: euOnly,
+          candidates,
+          chosen,
+          ratio,
+          explanation: null
+        };
+      }
+
+      function buildLocalExplanation(res) {
+        const dict = I18N[currentLang];
+        const compName = dict.complexityNames[res.complexity];
+        const chosenName = dict.models[res.chosen.model_key];
+
+        if (!res.chosen.meets_threshold) {
+          return dict.explain.fallback(compName, chosenName, res.chosen.quality, res.threshold);
+        }
+        if (res.complexity === "low" && res.chosen.id === "small") {
+          return dict.explain.low_small(res.chosen.quality, res.threshold, res.ratio);
+        }
+        const ratioSentence = res.chosen.id === "large"
+          ? dict.explain.ratioAlreadyMax()
+          : dict.explain.ratioMore(res.ratio);
+        return dict.explain.chosen_ok(compName, chosenName, res.chosen.quality, res.threshold, ratioSentence);
+      }
+
+      function renderRouteResult(res, addToLog) {
+        lastRouteResult = res;
+        const dict = I18N[currentLang];
+        const chosenName = dict.models[res.chosen.model_key];
+
+        document.getElementById("chosenModelName").textContent = chosenName;
+        document.getElementById("detectedTaskBadge").textContent = dict.taskDetected(
+          dict.complexityNames[res.complexity],
+          res.words,
+          res.is_long
+        );
+        document.getElementById("resCost").textContent = `${formatNumber(res.chosen.cost, 4)} €`;
+        document.getElementById("resTime").textContent = `${formatNumber(res.chosen.time, 1)} s`;
+        document.getElementById("resEnergy").textContent = `${formatNumber(res.chosen.energy, 1)} Wh`;
+        document.getElementById("resQuality").textContent = `${res.chosen.quality} / 100`;
+
+        const explanation = res.explanation || buildLocalExplanation(res);
+        document.getElementById("explanationText").textContent = explanation;
+
+        const tbody = document.getElementById("comparisonBody");
+        tbody.innerHTML = "";
+        res.candidates.forEach((c) => {
+          const tr = document.createElement("tr");
+          const isChosen = c.model_key === res.chosen.model_key;
+          if (isChosen) tr.className = "is-selected";
+
+          let statusLabel = dict.statusValid;
+          if (isChosen) statusLabel = dict.statusChosen;
+          else if (!c.meets_threshold) statusLabel = dict.statusBelow;
+
+          tr.innerHTML = `
+            <td>${dict.models[c.model_key]}</td>
+            <td>${c.quality}/100</td>
+            <td>${formatNumber(c.cost, 4)} €</td>
+            <td>${formatNumber(c.time, 1)} s</td>
+            <td>${formatNumber(c.energy, 1)} Wh</td>
+            <td><span class="status-dot">${statusLabel}</span></td>
+          `;
+          tbody.appendChild(tr);
+        });
+
+        if (addToLog) {
+          const snippet = res.text.trim().replace(/\s+/g, " ");
+          const shortTask = snippet.length > 72 ? snippet.slice(0, 69) + "…" : snippet;
+          logEntries.unshift({
+            task: { fr: shortTask, en: shortTask },
+            modelKey: res.chosen.model_key,
+            cost: res.chosen.cost,
+            reason: { fr: explanation, en: explanation }
+          });
+          renderLog();
+        }
+      }
+
+      function renderLog() {
+        const dict = I18N[currentLang];
+        const container = document.getElementById("logList");
+        container.innerHTML = "";
+
+        logEntries.forEach((entry) => {
+          const item = document.createElement("article");
+          item.className = "log-item";
+          item.innerHTML = `
+            <div class="log-task"></div>
+            <div class="log-meta">
+              <span class="log-model">${dict.models[entry.modelKey]}</span>
+              <span>${formatNumber(entry.cost, 4)} €</span>
+            </div>
+            <div class="log-reason"></div>
+          `;
+          item.querySelector(".log-task").textContent = entry.task[currentLang] || entry.task.fr;
+          item.querySelector(".log-reason").textContent = entry.reason[currentLang] || entry.reason.fr;
+          container.appendChild(item);
+        });
+      }
+
+      function renderExamples() {
+        const dict = I18N[currentLang];
+        const container = document.getElementById("examplesContainer");
+        container.innerHTML = "";
+        dict.examples.forEach((exText) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "example-chip";
+          btn.textContent = exText;
+          btn.addEventListener("click", () => {
+            document.getElementById("promptInput").value = exText;
+            updateWordCounter();
+            runRouting(true);
+          });
+          container.appendChild(btn);
+        });
+      }
+
+      function applyLanguage(lang) {
+        currentLang = lang;
+        document.documentElement.lang = lang;
+        const dict = I18N[lang];
+
+        document.getElementById("langToggle").textContent = lang === "fr" ? "EN" : "FR";
+        document.querySelectorAll("[data-i18n]").forEach((el) => {
+          const key = el.getAttribute("data-i18n");
+          if (typeof dict[key] === "string") el.textContent = dict[key];
+        });
+
+        const detailsBtn = document.getElementById("toggleDetailsBtn");
+        const expanded = detailsBtn.getAttribute("aria-expanded") === "true";
+        detailsBtn.textContent = expanded ? dict.hideDetails : dict.showDetails;
+
+        renderExamples();
+        updateWordCounter();
+        renderLog();
+        if (lastRouteResult) {
+          lastRouteResult.explanation = null;
+          renderRouteResult(lastRouteResult, false);
+        }
+      }
+
+      function updateWordCounter() {
+        const words = countWords(document.getElementById("promptInput").value);
+        document.getElementById("wordCountDisplay").textContent = I18N[currentLang].wordCount(words);
+      }
+
+      async function runRouting(addToLog) {
+        const text = document.getElementById("promptInput").value;
+        if (!text.trim()) return;
+        const threshold = Number(document.getElementById("qualityThreshold").value);
+        const euOnly = document.getElementById("euOnly").checked;
+
+        try {
+          const response = await fetch(`${API_BASE}/route`, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              prompt: text,
+              threshold: threshold,
+              eu_only: euOnly,
+              lang: currentLang
+            })
+          });
+          if (!response.ok) throw new Error("API error");
+          const data = await response.json();
+          data.text = text;
+          renderRouteResult(data, addToLog);
+        } catch (_err) {
+          renderRouteResult(computeLocalRouting(text, threshold, euOnly), addToLog);
+        }
+      }
+
+      const tabButtons = document.querySelectorAll(".tab-btn");
+      tabButtons.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = btn.getAttribute("data-tab");
+          tabButtons.forEach((b) => b.setAttribute("aria-selected", String(b === btn)));
+          document.querySelectorAll(".panel").forEach((panel) => {
+            panel.hidden = panel.id !== `panel-${target}`;
+          });
+        });
+      });
+
+      document.getElementById("promptInput").addEventListener("input", updateWordCounter);
+      document.getElementById("qualityThreshold").addEventListener("input", (e) => {
+        document.getElementById("thresholdValue").textContent = `${e.target.value} / 100`;
+      });
+      document.getElementById("routerForm").addEventListener("submit", (e) => {
+        e.preventDefault();
+        runRouting(true);
+      });
+      document.getElementById("toggleDetailsBtn").addEventListener("click", (e) => {
+        const wrap = document.getElementById("detailsTableWrap");
+        const isHidden = wrap.hidden;
+        wrap.hidden = !isHidden;
+        e.target.setAttribute("aria-expanded", String(isHidden));
+        e.target.textContent = isHidden ? I18N[currentLang].hideDetails : I18N[currentLang].showDetails;
+      });
+      document.getElementById("langToggle").addEventListener("click", () => {
+        applyLanguage(currentLang === "fr" ? "en" : "fr");
+      });
+
+      applyLanguage("fr");
+      runRouting(false);
+    })();
+  </script>
+</body>
+</html>
